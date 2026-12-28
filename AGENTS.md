@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Arquitetura
+
+- The phone app (`expo/`) reads and writes only through operations under `src/routes/api/public/`, and sales are written only by the `register_sale` database function, with money in integer cents, because prices and costs must come from the server.
+- Dish and sale costs live in owner-only tables, because access rules are per row and staff must never see profit.

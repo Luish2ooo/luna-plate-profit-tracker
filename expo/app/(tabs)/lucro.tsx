@@ -43,7 +43,7 @@ export default function ProfitScreen() {
   return (
     <View className="flex-1 bg-background">
       <ScreenHeader title="Lucro" />
-      <ScrollView contentContainerStyle={[readable, { paddingHorizontal: 20, paddingBottom: clearance + 24, gap: 16 }]}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[readable, { paddingHorizontal: 20, paddingBottom: clearance + 24, gap: 16 }]}>
         <SegmentedControl options={[...PERIODS]} value={period} onChange={setPeriod} />
         {report.error ? <Notice message={report.error} onRetry={report.reload} /> : null}
         {!summary ? (

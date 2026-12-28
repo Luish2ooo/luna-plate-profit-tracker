@@ -7,7 +7,7 @@ import { Notice, Placeholder } from "@/components/Notice";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { useToast } from "@/components/ui/Toast";
+import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { addMissing, listMissing, removeMissing, setMissingResolved } from "@/lib/api.gen";
 import { errorMessage } from "@/lib/errors";
 import { tick } from "@/lib/haptics";
@@ -20,6 +20,8 @@ export default function StockScreen() {
   const colors = useThemeColors();
   const toast = useToast();
   const clearance = useTabBarClearance();
+  // Keeps the Undo toast above the tab bar.
+  useToastClearance(56);
   const stock = useLoad("missing", listMissing);
   const [name, setName] = useState("");
   const [detail, setDetail] = useState("");
@@ -73,12 +75,15 @@ export default function StockScreen() {
           data={items}
           keyExtractor={(i) => i.id}
           keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={[readable, { paddingHorizontal: 20, paddingBottom: clearance + 24, gap: 8 }]}
           ListHeaderComponent={
             <View className="gap-stack pb-item">
               <Input ref={nameRef} value={name} onChangeText={setName} placeholder="O que está faltando?" accessibilityLabel="O que está faltando" maxLength={80} returnKeyType="done" onSubmitEditing={add} />
               <View className="flex-row gap-stack">
-                <Input className="flex-1" value={detail} onChangeText={setDetail} placeholder="Quanto? Ex.: 5 kg" accessibilityLabel="Quantidade" maxLength={80} returnKeyType="done" onSubmitEditing={add} />
+                <View className="min-w-0 flex-1">
+                  <Input className="min-w-0" value={detail} onChangeText={setDetail} placeholder="Quanto? Ex.: 5 kg" accessibilityLabel="Quantidade" maxLength={80} returnKeyType="done" onSubmitEditing={add} />
+                </View>
                 <Pressable
                   accessibilityRole="button"
                   disabled={!name.trim() || busy}
