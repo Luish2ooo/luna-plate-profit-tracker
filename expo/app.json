@@ -7,11 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p51bbc25ab0b342aeaa3aef419d519674",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -31,7 +27,10 @@
       "expo-font"
     ],
     "android": {
-      "package": "app.p51bbc25ab0b342aeaa3aef419d519674"
+      "package": "app.p51bbc25ab0b342aeaa3aef419d519674",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png"
+      }
     }
   }
 }
