@@ -1,17 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { db, house } from "@/lib/access";
-import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
+import { apiDelete, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
+import { AddMissingInput, IdInput, ResolveMissingInput } from "@/lib/store-schemas";
+import { addMissing, listMissing, removeMissing, setMissingResolved } from "@/lib/store.server";
 
 const Item = z.object({ id: z.string(), name: z.string(), detail: z.string(), resolved: z.boolean() });
-
-const toItem = (row: { id: string; name: string; detail: string; resolved_at: string | null }) => ({
-  id: row.id,
-  name: row.name,
-  detail: row.detail,
-  resolved: row.resolved_at !== null,
-});
 
 export const Route = createFileRoute("/api/public/missing")({
   server: {
@@ -20,73 +14,28 @@ export const Route = createFileRoute("/api/public/missing")({
         name: "listMissing",
         public: true,
         output: z.object({ items: z.array(Item) }),
-        handler: async () => {
-          const supabase = await db();
-          const [open, bought] = await Promise.all([
-            supabase
-              .from("missing_items")
-              .select("id, name, detail, resolved_at")
-              .is("resolved_at", null)
-              .order("created_at", { ascending: false })
-              .order("id")
-              .limit(500),
-            supabase
-              .from("missing_items")
-              .select("id, name, detail, resolved_at")
-              .not("resolved_at", "is", null)
-              .order("resolved_at", { ascending: false })
-              .order("id")
-              .limit(10),
-          ]);
-          if (open.error) throw open.error;
-          if (bought.error) throw bought.error;
-          return { items: [...open.data, ...bought.data].map(toItem) };
-        },
+        handler: () => listMissing(),
       }),
       apiPost({
         name: "addMissing",
         public: true,
-        input: z.object({ name: z.string().trim().min(1).max(80), detail: z.string().trim().max(80) }),
+        input: AddMissingInput,
         output: Item,
-        handler: async ({ input }) => {
-          const supabase = await db();
-          const { data, error } = await supabase
-            .from("missing_items")
-            .insert({ ...input, created_by: await house() })
-            .select("id, name, detail, resolved_at")
-            .single();
-          if (error) throw error;
-          return toItem(data);
-        },
+        handler: ({ input }) => addMissing(input),
       }),
       apiPatch({
         name: "setMissingResolved",
         public: true,
-        input: z.object({ id: z.uuid(), resolved: z.boolean() }),
+        input: ResolveMissingInput,
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input }) => {
-          const supabase = await db();
-          const { data, error } = await supabase
-            .from("missing_items")
-            .update({ resolved_at: input.resolved ? new Date().toISOString() : null })
-            .eq("id", input.id)
-            .select("id");
-          if (error) throw error;
-          if (data.length === 0) throw apiError(404, "Item não encontrado");
-          return { ok: true };
-        },
+        handler: ({ input }) => setMissingResolved(input),
       }),
       apiDelete({
         name: "removeMissing",
         public: true,
-        input: z.object({ id: z.uuid() }),
+        input: IdInput,
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input }) => {
-          const supabase = await db();
-          const { error } = await supabase.from("missing_items").delete().eq("id", input.id);
-          if (error) throw error;
-          return { ok: true };
-        },
+        handler: ({ input }) => removeMissing(input),
       }),
     ),
   },

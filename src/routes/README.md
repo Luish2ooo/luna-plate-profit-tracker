@@ -33,9 +33,10 @@ The published site serves only that prefix without a Lovable login, which the
 phone never has; the helper verifies the caller's Supabase session token on
 every operation that is not marked public, and a free public read such as the
 version route needs none. The skill has the helper, the generator and the
-rules for changing an operation while builds are installed. `index.tsx` is a
-status page and renders no app data; build web pages here only when the user
-asks for a website.
+rules for changing an operation while builds are installed. The owner also uses the
+restaurant from a browser: `index.tsx` (caixa), `vendas.tsx`, `estoque.tsx`,
+`pratos.tsx` and `lucro.tsx` are the same screens for the web, and they call the
+server functions in `src/lib/store.functions.ts`.
 
 | File | URL |
 | --- | --- |

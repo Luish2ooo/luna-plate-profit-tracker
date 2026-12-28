@@ -10,6 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EstoqueRouteImport } from './routes/estoque'
+import { Route as LucroRouteImport } from './routes/lucro'
+import { Route as PratosRouteImport } from './routes/pratos'
+import { Route as VendasRouteImport } from './routes/vendas'
 import { Route as ApiPublicDishesRouteImport } from './routes/api/public/dishes'
 import { Route as ApiPublicMissingRouteImport } from './routes/api/public/missing'
 import { Route as ApiPublicReportRouteImport } from './routes/api/public/report'
@@ -19,6 +23,26 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstoqueRoute = EstoqueRouteImport.update({
+  id: '/estoque',
+  path: '/estoque',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LucroRoute = LucroRouteImport.update({
+  id: '/lucro',
+  path: '/lucro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PratosRoute = PratosRouteImport.update({
+  id: '/pratos',
+  path: '/pratos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendasRoute = VendasRouteImport.update({
+  id: '/vendas',
+  path: '/vendas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicDishesRoute = ApiPublicDishesRouteImport.update({
@@ -49,6 +73,10 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/estoque': typeof EstoqueRoute
+  '/lucro': typeof LucroRoute
+  '/pratos': typeof PratosRoute
+  '/vendas': typeof VendasRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
   '/api/public/report': typeof ApiPublicReportRoute
@@ -57,6 +85,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/estoque': typeof EstoqueRoute
+  '/lucro': typeof LucroRoute
+  '/pratos': typeof PratosRoute
+  '/vendas': typeof VendasRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
   '/api/public/report': typeof ApiPublicReportRoute
@@ -66,6 +98,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/estoque': typeof EstoqueRoute
+  '/lucro': typeof LucroRoute
+  '/pratos': typeof PratosRoute
+  '/vendas': typeof VendasRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
   '/api/public/report': typeof ApiPublicReportRoute
@@ -76,6 +112,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/estoque'
+    | '/lucro'
+    | '/pratos'
+    | '/vendas'
     | '/api/public/dishes'
     | '/api/public/missing'
     | '/api/public/report'
@@ -84,6 +124,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/estoque'
+    | '/lucro'
+    | '/pratos'
+    | '/vendas'
     | '/api/public/dishes'
     | '/api/public/missing'
     | '/api/public/report'
@@ -92,6 +136,10 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/estoque'
+    | '/lucro'
+    | '/pratos'
+    | '/vendas'
     | '/api/public/dishes'
     | '/api/public/missing'
     | '/api/public/report'
@@ -101,6 +149,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EstoqueRoute: typeof EstoqueRoute
+  LucroRoute: typeof LucroRoute
+  PratosRoute: typeof PratosRoute
+  VendasRoute: typeof VendasRoute
   ApiPublicDishesRoute: typeof ApiPublicDishesRoute
   ApiPublicMissingRoute: typeof ApiPublicMissingRoute
   ApiPublicReportRoute: typeof ApiPublicReportRoute
@@ -115,6 +167,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estoque': {
+      id: '/estoque'
+      path: '/estoque'
+      fullPath: '/estoque'
+      preLoaderRoute: typeof EstoqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lucro': {
+      id: '/lucro'
+      path: '/lucro'
+      fullPath: '/lucro'
+      preLoaderRoute: typeof LucroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pratos': {
+      id: '/pratos'
+      path: '/pratos'
+      fullPath: '/pratos'
+      preLoaderRoute: typeof PratosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendas': {
+      id: '/vendas'
+      path: '/vendas'
+      fullPath: '/vendas'
+      preLoaderRoute: typeof VendasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/dishes': {
@@ -157,6 +237,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EstoqueRoute: EstoqueRoute,
+  LucroRoute: LucroRoute,
+  PratosRoute: PratosRoute,
+  VendasRoute: VendasRoute,
   ApiPublicDishesRoute: ApiPublicDishesRoute,
   ApiPublicMissingRoute: ApiPublicMissingRoute,
   ApiPublicReportRoute: ApiPublicReportRoute,

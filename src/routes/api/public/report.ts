@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { db } from "@/lib/access";
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { ReportInput } from "@/lib/store-schemas";
+import { getReport } from "@/lib/store.server";
 
 export const Route = createFileRoute("/api/public/report")({
   server: {
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/api/public/report")({
       apiGet({
         name: "getReport",
         public: true,
-        input: z.object({ timeZone: z.string().max(60), periodDays: z.number().int().min(1).max(90) }),
+        input: ReportInput,
         output: z.object({
           // Twice the period, so the phone can compare it with the one before.
           days: z.array(
@@ -23,28 +24,7 @@ export const Route = createFileRoute("/api/public/report")({
           ),
           topDishes: z.array(z.object({ name: z.string(), quantity: z.number(), revenueCents: z.number() })),
         }),
-        handler: async ({ input }) => {
-          const supabase = await db();
-          const [days, top] = await Promise.all([
-            supabase.rpc("sales_by_day", { _tz: input.timeZone, _days: input.periodDays * 2 }),
-            supabase.rpc("top_dishes", { _tz: input.timeZone, _days: input.periodDays }),
-          ]);
-          if (days.error) throw days.error;
-          if (top.error) throw top.error;
-          return {
-            days: days.data.map((d) => ({
-              day: d.day,
-              salesCount: d.sales_count,
-              revenueCents: d.revenue_cents,
-              costCents: d.cost_cents,
-            })),
-            topDishes: top.data.map((d) => ({
-              name: d.dish_name,
-              quantity: d.quantity,
-              revenueCents: d.revenue_cents,
-            })),
-          };
-        },
+        handler: ({ input }) => getReport(input),
       }),
     ),
   },

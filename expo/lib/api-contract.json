@@ -611,11 +611,13 @@
     "src/lib/access.ts": "sha256:419308801ae40b9189d8d398b9fa30597a6fd235c99ee4fcff77943db7e18b30",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/store-schemas.ts": "sha256:e3ae8b6f63d7caff24aa10df0e0795f316ae2a52d590938ea041747d2972a619",
+    "src/lib/store.server.ts": "sha256:9bfc0767d98bb2863c91bad467b681e186981eb3356a6c44231b739bdb546f1d",
     "src/lib/supabase-auth-api.server.ts": "sha256:2f0922265b4015e6532fa80a0108f4f6221f476cf4ee303670db27a681395e15",
-    "src/routes/api/public/dishes.ts": "sha256:95e284d7735a7c7ef9812cae8f7eaf8a67c52e02be0b6bf7226c471abc6fb069",
-    "src/routes/api/public/missing.ts": "sha256:e7171cb96098df0a31e40fbe58dd5019a7697f919e1397ef66ca912c04eeb601",
-    "src/routes/api/public/report.ts": "sha256:5a8102537cfd84579c7f76d90048ea89de75725ad371385c4ea370ed1041505a",
-    "src/routes/api/public/sales.ts": "sha256:eba960c9f5da0b4617579730b0e68352f946587b6d613c382d5669fa3acb2131",
+    "src/routes/api/public/dishes.ts": "sha256:9e6786e94c7c04baac8edef2bdbcee98327cc21985cb49242c01b55ac3b69721",
+    "src/routes/api/public/missing.ts": "sha256:50f4a0b142781021df70ff19c306b381a2c9cb5d88d6727644f02a40f5fa53d2",
+    "src/routes/api/public/report.ts": "sha256:df8debe9a1b00135fe413d2e270bb9c9cef6530a1fc4ec553752ebb9074b3124",
+    "src/routes/api/public/sales.ts": "sha256:756783def2c80ffd1ede37db1b8cd799bc90f5375e04da651a3edd59a45aec7d",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

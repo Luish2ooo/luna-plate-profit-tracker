@@ -34,3 +34,4 @@ use the editor.
 - The phone app (`expo/`) reads and writes only through operations under `src/routes/api/public/`, and sales are written only by the `register_sale` database function, with money in integer cents, because prices and costs must come from the server.
 - The app has no sign-in, because the owner asked for it to open without passwords or codes: every operation sets `public: true`, nobody is identified, and everyone sees costs and profit. Every table stays closed to the public keys, so routes use the service-role client from `src/lib/access.ts`.
 - No operation erases the whole restaurant or spends money, because anyone on the internet can call the API.
+- The web pages in `src/routes/` call server functions in `src/lib/store.functions.ts`, and those and the phone operations both run the queries in `src/lib/store.server.ts` with the input rules in `src/lib/store-schemas.ts`, because the web and the phone must show and save the same data the same way.
