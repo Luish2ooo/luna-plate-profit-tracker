@@ -12,7 +12,7 @@ import {
   staffSignIn,
 } from "./api.gen";
 import { clearCart } from "./cart";
-import { errorMessage } from "./errors";
+import { apiErrorText, errorMessage } from "./errors";
 import { ApiError } from "./lovable-api";
 import { readTokens, saveDeviceToken, saveSessionToken } from "./session-store";
 import { clearLoadCache } from "./use-load";
@@ -103,7 +103,7 @@ export function MemberProvider({ children }: { children: ReactNode }) {
     try {
       return await call(device ?? "");
     } catch (e) {
-      if (e instanceof ApiError && e.status === 403 && e.message === DEVICE_LOCKED) {
+      if (e instanceof ApiError && e.status === 403 && apiErrorText(e) === DEVICE_LOCKED) {
         await saveDeviceToken(null);
         setDevice(null);
       }

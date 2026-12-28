@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,7 +10,6 @@ import { Text } from "@/components/ui/Text";
 import { errorMessage } from "@/lib/errors";
 import { readable } from "@/lib/layout";
 import { useMember } from "@/lib/member";
-import { useLoad } from "@/lib/use-load";
 
 const PRIMARY = "min-h-[52px] items-center justify-center rounded-control bg-primary active:opacity-80";
 const LINK = "min-h-[44px] items-center justify-center active:opacity-60";
@@ -61,7 +60,20 @@ function OwnerEntry({ firstTime }: { firstTime: boolean }) {
 /** On a phone the owner opened: pick your name, type your code. */
 function StaffEntry() {
   const member = useMember();
-  const names = useLoad("sign-in-names", member.listNames);
+  const { listNames } = member;
+  const [names, setNames] = useState<{ data?: { id: string; name: string }[]; error: string | null }>({ error: null });
+  const reload = useCallback(async () => {
+    try {
+      setNames({ data: await listNames(), error: null });
+    } catch (e) {
+      setNames({ error: errorMessage(e) });
+    }
+    // The list is read once per visit to this screen; listNames changes identity on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
   const { busy, error, setError, run } = useSubmit();
   const [asOwner, setAsOwner] = useState(false);
   const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
@@ -103,7 +115,7 @@ function StaffEntry() {
   return (
     <View className="gap-item">
       <Text className="text-center text-[22px] font-bold">{picked ? `Código de ${picked.name}` : "Quem é você?"}</Text>
-      {names.error ? <Notice message={names.error} onRetry={names.reload} /> : null}
+      {names.error ? <Notice message={names.error} onRetry={reload} /> : null}
       {!names.data && !names.error ? <View className="h-[120px] rounded-card bg-muted" accessibilityLabel="Carregando" /> : null}
       {picked ? (
         <>
