@@ -7,7 +7,6 @@ import { Sheet } from "@/components/Sheet";
 import { Text } from "@/components/ui/Text";
 import { cancelSale, listSales } from "@/lib/api.gen";
 import { errorMessage } from "@/lib/errors";
-import { useMember } from "@/lib/member";
 import { formatBRL } from "@/lib/money";
 import { useLoad } from "@/lib/use-load";
 
@@ -18,7 +17,6 @@ const startOfToday = () => {
 
 export default function TodaySalesScreen() {
   const insets = useSafeAreaInsets();
-  const owner = useMember().status === "owner";
   const sales = useLoad("sales-today", () => listSales({ since: startOfToday() }));
   const [asking, setAsking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +51,6 @@ export default function TodaySalesScreen() {
                 </Text>
                 <Text className="text-[15px] text-muted-foreground">
                   {list.length === 1 ? "1 venda" : `${list.length} vendas`}
-                  {owner ? "" : " feitas por você"}
                 </Text>
               </View>
             ) : null}

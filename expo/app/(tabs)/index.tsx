@@ -10,7 +10,6 @@ import { listDishes } from "@/lib/api.gen";
 import { changeQuantity, clearCart, orderOf, useCart } from "@/lib/cart";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { useMember } from "@/lib/member";
 import { formatBRL } from "@/lib/money";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -18,7 +17,6 @@ import { useLoad } from "@/lib/use-load";
 
 export default function RegisterScreen() {
   const colors = useThemeColors();
-  const owner = useMember().status === "owner";
   const dishes = useLoad("dishes", listDishes);
   const cart = useCart();
   const list = dishes.data?.dishes ?? [];
@@ -36,7 +34,7 @@ export default function RegisterScreen() {
         kicker="Luna Refeição"
         actions={[
           { icon: "list.bullet", label: "Vendas de hoje", onPress: () => router.push("/vendas") },
-          { icon: "person.circle", label: "Conta e equipe", onPress: () => router.push("/conta") },
+          { icon: "info.circle", label: "Política de privacidade", onPress: () => router.push("/privacidade") },
         ]}
       />
       <FlatList
@@ -53,17 +51,15 @@ export default function RegisterScreen() {
           dishes.data ? (
             <View className="items-center gap-item pt-pause">
               <Text className="text-center text-muted-foreground">
-                {owner ? "Cadastre seus pratos e preços para começar a vender." : "O dono ainda não cadastrou os pratos."}
+                Cadastre seus pratos e preços para começar a vender.
               </Text>
-              {owner ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/prato")}
-                  className="min-h-[48px] justify-center rounded-control bg-primary px-group active:opacity-80"
-                >
-                  <Text className="font-semibold text-primary-foreground">Cadastrar primeiro prato</Text>
-                </Pressable>
-              ) : null}
+                            <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/prato")}
+                className="min-h-[48px] justify-center rounded-control bg-primary px-group active:opacity-80"
+              >
+                <Text className="font-semibold text-primary-foreground">Cadastrar primeiro prato</Text>
+              </Pressable>
             </View>
           ) : dishes.error ? undefined : (
             <View className="-mx-margin">

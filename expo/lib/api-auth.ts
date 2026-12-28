@@ -1,2 +1,4 @@
-// The generated client reads the caller's token here: the app's own session (lib/session-store.ts).
-export { getAccessToken } from "./session-store";
+// The app has no sign-in, so the generated client sends no token.
+export async function getAccessToken(): Promise<string | null> {
+  return null;
+}

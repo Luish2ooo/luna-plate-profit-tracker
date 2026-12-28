@@ -1,4 +1,4 @@
-import { Redirect, router } from "expo-router";
+import { router } from "expo-router";
 import { FlatList, Pressable, View } from "react-native";
 
 import { Dock } from "@/components/Dock";
@@ -8,16 +8,13 @@ import { Text } from "@/components/ui/Text";
 import { useToastClearance } from "@/components/ui/Toast";
 import { listDishes } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
-import { useMember } from "@/lib/member";
 import { formatBRL, profitOf } from "@/lib/money";
 import { useLoad } from "@/lib/use-load";
 
 export default function DishesScreen() {
-  const owner = useMember().status === "owner";
   const dishes = useLoad("dishes", listDishes);
   // Keeps the Undo toast above the "Novo prato" button and the tab bar.
   useToastClearance(140);
-  if (!owner) return <Redirect href="/" />;
   return (
     <View className="flex-1 bg-background">
       <ScreenHeader title="Pratos" />

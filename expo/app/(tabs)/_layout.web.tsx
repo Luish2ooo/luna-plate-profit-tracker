@@ -2,13 +2,11 @@ import { Tabs } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
-import { useMember } from "@/lib/member";
 import { tabs } from "@/lib/tabs";
 import { useThemeColors } from "@/lib/theme";
 
 export default function TabsLayout() {
   const colors = useThemeColors();
-  const owner = useMember().status === "owner";
   return (
     <Tabs
       screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary }}
@@ -20,7 +18,6 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: tab.title,
-            ...(tab.ownerOnly && !owner ? { href: null } : null),
             tabBarIcon: ({ color, size }) => <SymbolView name={{ web: tab.web }} tintColor={color} size={size} />,
           }}
         />

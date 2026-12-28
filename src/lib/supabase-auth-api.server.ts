@@ -1,10 +1,7 @@
-// The phone signs in with the app's own sessions (src/lib/access.ts), not Supabase Auth.
+// The app has no sign-in (src/lib/access.ts): nobody is identified, and every operation sets `public: true`.
 // api-auth.server.ts loads this module as the project's verifier.
-import { readSession } from "./access";
-
-export async function authenticateApiRequest(request: Request, allowAnonymous = false) {
-  const session = await readSession(request);
-  if (!session && !allowAnonymous) return null;
+export async function authenticateApiRequest(_request: Request, allowAnonymous = false) {
+  if (!allowAnonymous) return null;
   // No data token: the tables are closed to the public keys, so routes use the service-role client.
-  return { userId: session?.person.id ?? null, getDataAccessToken: async () => null };
+  return { userId: null, getDataAccessToken: async () => null };
 }

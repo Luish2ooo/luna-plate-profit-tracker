@@ -17,7 +17,6 @@ import { LovableApiGate } from "../components/lovable-api-gate";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
-import { MemberProvider, useMember } from "../lib/member";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -56,24 +55,14 @@ export const unstable_settings = {
   },
 };
 
-// Only someone signed in reaches the register; everyone else stays on the entry screen.
+// The app opens straight on the register: there is no sign-in.
 function Screens() {
-  const { status } = useMember();
-  const member = status === "owner" || status === "staff";
   return (
     <Stack screenOptions={{ headerShown: false, ...platformStackOptions }}>
-      <Stack.Protected guard={member}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="receber" options={{ presentation: "modal" }} />
-        <Stack.Screen name="vendas" options={{ presentation: "modal" }} />
-        <Stack.Screen name="conta" options={{ presentation: "modal" }} />
-      </Stack.Protected>
-      <Stack.Protected guard={status === "owner"}>
-        <Stack.Screen name="prato" options={{ presentation: "modal" }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!member}>
-        <Stack.Screen name="entrar" />
-      </Stack.Protected>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="receber" options={{ presentation: "modal" }} />
+      <Stack.Screen name="vendas" options={{ presentation: "modal" }} />
+      <Stack.Screen name="prato" options={{ presentation: "modal" }} />
       <Stack.Screen name="privacidade" options={{ presentation: "modal" }} />
     </Stack>
   );
@@ -112,9 +101,7 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <LovableApiGate>
-                    <MemberProvider>
-                      <Screens />
-                    </MemberProvider>
+                    <Screens />
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

@@ -5,10 +5,10 @@ import { Sheet } from "@/components/Sheet";
 import { Text } from "@/components/ui/Text";
 
 const SECTIONS = [
-  ["O que guardamos", "O nome de cada pessoa da equipe, a senha do dono e os códigos dos funcionários (guardados embaralhados), e o que a equipe registra: pratos, preços, custos, vendas e itens em falta no estoque."],
+  ["O que guardamos", "Somente o que é registrado no app: pratos, preços, custos, vendas e itens em falta no estoque. Nenhum nome, e-mail ou senha."],
   ["Para que usamos", "Somente para o funcionamento do caixa, do estoque e do controle de lucro do restaurante Luna Refeição. Não há anúncios nem rastreamento."],
-  ["Quem vê", "O dono vê tudo. Funcionários veem os pratos, o estoque e as próprias vendas, nunca os custos nem o lucro."],
-  ["Como apagar", "O dono remove um funcionário em Conta. Em Conta, Apagar tudo do restaurante apaga todos os dados e o acesso da equipe."],
+  ["Quem vê", "O app abre sem senha: quem tiver o app ou o endereço dele vê e pode alterar os pratos, as vendas, o estoque e o lucro."],
+  ["Como apagar", "Cancele uma venda em Vendas de hoje, arquive um prato em Pratos e remova um item em Estoque."],
 ];
 
 export default function PrivacyScreen() {

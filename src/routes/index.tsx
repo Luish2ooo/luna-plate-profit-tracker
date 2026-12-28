@@ -14,7 +14,7 @@ function Index() {
       <div className="max-w-md text-center">
         <h1 className="text-foreground text-xl font-semibold">Luna Refeição</h1>
         <p className="text-muted-foreground mt-2 text-sm">
-          Se você acabou de confirmar seu e-mail, volte ao aplicativo e entre com sua senha.
+          Este endereço serve o aplicativo Luna Refeição. Abra o aplicativo para usar o caixa.
         </p>
       </div>
     </main>

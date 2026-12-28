@@ -1,4 +1,3 @@
-import { Redirect } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
@@ -9,7 +8,6 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Text } from "@/components/ui/Text";
 import { getReport } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
-import { useMember } from "@/lib/member";
 import { formatBRL, summarize } from "@/lib/money";
 import { useLoad } from "@/lib/use-load";
 
@@ -28,12 +26,10 @@ function timeZone(): string {
 }
 
 export default function ProfitScreen() {
-  const owner = useMember().status === "owner";
   const clearance = useTabBarClearance();
   const [period, setPeriod] = useState<"1" | "7" | "30">("7");
   const days = Number(period);
   const report = useLoad(`report-${period}`, () => getReport({ timeZone: timeZone(), periodDays: days }));
-  if (!owner) return <Redirect href="/" />;
 
   const summary = report.data ? summarize(report.data.days, days, new Date()) : null;
   const before = PERIODS.find((p) => p.value === period)?.before;
