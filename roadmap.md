@@ -1,6 +1,7 @@
 # Luna Refeição
 
-- [x] Entrada com e-mail e senha; dono aprova funcionários
+- [x] Entrada sem e-mail: senha do dono libera o aparelho, funcionário entra com código de 4 números
+- [ ] Dono definir a senha (formulário de segredo OWNER_PASSWORD)
 - [x] Funcionários: vendem e anotam faltas, sem ver lucro
 - [x] Caixa: escolher pratos, valor recebido, troco
 - [x] Pratos: cadastrar e editar à mão (nome, preço, custo)

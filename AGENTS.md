@@ -32,4 +32,5 @@ use the editor.
 ## Arquitetura
 
 - The phone app (`expo/`) reads and writes only through operations under `src/routes/api/public/`, and sales are written only by the `register_sale` database function, with money in integer cents, because prices and costs must come from the server.
-- Dish and sale costs live in owner-only tables, because access rules are per row and staff must never see profit.
+- Dish and sale costs live in their own tables and only owner answers read them, because staff must never see profit.
+- Sign-in is the app's own (`src/lib/access.ts`): the owner's password unlocks a device, staff enter a PIN only on an unlocked device, and sessions are bearer tokens stored hashed. Every table is closed to the public keys, so each route calls `requireMember` or `requireOwner` and then uses the service-role client, because the database cannot tell who signed in.

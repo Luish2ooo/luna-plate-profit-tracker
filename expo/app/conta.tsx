@@ -102,8 +102,8 @@ function Team() {
           </View>
         </View>
       ))}
-      <View className="flex-row items-center gap-item">
-        <Input value={name} onChangeText={setName} placeholder="Nome do funcionário" accessibilityLabel="Nome do funcionário" maxLength={40} returnKeyType="done" onSubmitEditing={add} className="flex-1" />
+      <View className="flex-row items-center gap-stack">
+        <Input value={name} onChangeText={setName} placeholder="Nome do funcionário" accessibilityLabel="Nome do funcionário" maxLength={40} returnKeyType="done" onSubmitEditing={add} className="min-w-0 flex-1" />
         <Pressable accessibilityRole="button" disabled={busy} onPress={add} className="min-h-[44px] justify-center rounded-control bg-primary px-inset active:opacity-80">
           <Text className="font-bold text-primary-foreground">Adicionar</Text>
         </Pressable>
