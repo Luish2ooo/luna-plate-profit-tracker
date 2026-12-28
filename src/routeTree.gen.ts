@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicDishesRouteImport } from './routes/api/public/dishes'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMissingRouteImport } from './routes/api/public/missing'
+import { Route as ApiPublicReportRouteImport } from './routes/api/public/report'
+import { Route as ApiPublicSalesRouteImport } from './routes/api/public/sales'
+import { Route as ApiPublicTeamRouteImport } from './routes/api/public/team'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDishesRoute = ApiPublicDishesRouteImport.update({
+  id: '/api/public/dishes',
+  path: '/api/public/dishes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMissingRoute = ApiPublicMissingRouteImport.update({
+  id: '/api/public/missing',
+  path: '/api/public/missing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicReportRoute = ApiPublicReportRouteImport.update({
+  id: '/api/public/report',
+  path: '/api/public/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSalesRoute = ApiPublicSalesRouteImport.update({
+  id: '/api/public/sales',
+  path: '/api/public/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTeamRoute = ApiPublicTeamRouteImport.update({
+  id: '/api/public/team',
+  path: '/api/public/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/dishes': typeof ApiPublicDishesRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/report': typeof ApiPublicReportRoute
+  '/api/public/sales': typeof ApiPublicSalesRoute
+  '/api/public/team': typeof ApiPublicTeamRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/dishes': typeof ApiPublicDishesRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/report': typeof ApiPublicReportRoute
+  '/api/public/sales': typeof ApiPublicSalesRoute
+  '/api/public/team': typeof ApiPublicTeamRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/dishes': typeof ApiPublicDishesRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/report': typeof ApiPublicReportRoute
+  '/api/public/sales': typeof ApiPublicSalesRoute
+  '/api/public/team': typeof ApiPublicTeamRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/dishes'
+    | '/api/public/me'
+    | '/api/public/missing'
+    | '/api/public/report'
+    | '/api/public/sales'
+    | '/api/public/team'
+    | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/dishes'
+    | '/api/public/me'
+    | '/api/public/missing'
+    | '/api/public/report'
+    | '/api/public/sales'
+    | '/api/public/team'
+    | '/api/public/version'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/dishes'
+    | '/api/public/me'
+    | '/api/public/missing'
+    | '/api/public/report'
+    | '/api/public/sales'
+    | '/api/public/team'
+    | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicDishesRoute: typeof ApiPublicDishesRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMissingRoute: typeof ApiPublicMissingRoute
+  ApiPublicReportRoute: typeof ApiPublicReportRoute
+  ApiPublicSalesRoute: typeof ApiPublicSalesRoute
+  ApiPublicTeamRoute: typeof ApiPublicTeamRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/dishes': {
+      id: '/api/public/dishes'
+      path: '/api/public/dishes'
+      fullPath: '/api/public/dishes'
+      preLoaderRoute: typeof ApiPublicDishesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/missing': {
+      id: '/api/public/missing'
+      path: '/api/public/missing'
+      fullPath: '/api/public/missing'
+      preLoaderRoute: typeof ApiPublicMissingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/report': {
+      id: '/api/public/report'
+      path: '/api/public/report'
+      fullPath: '/api/public/report'
+      preLoaderRoute: typeof ApiPublicReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sales': {
+      id: '/api/public/sales'
+      path: '/api/public/sales'
+      fullPath: '/api/public/sales'
+      preLoaderRoute: typeof ApiPublicSalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/team': {
+      id: '/api/public/team'
+      path: '/api/public/team'
+      fullPath: '/api/public/team'
+      preLoaderRoute: typeof ApiPublicTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicDishesRoute: ApiPublicDishesRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMissingRoute: ApiPublicMissingRoute,
+  ApiPublicReportRoute: ApiPublicReportRoute,
+  ApiPublicSalesRoute: ApiPublicSalesRoute,
+  ApiPublicTeamRoute: ApiPublicTeamRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

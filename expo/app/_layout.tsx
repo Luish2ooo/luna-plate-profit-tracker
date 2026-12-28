@@ -13,9 +13,11 @@ import { LovablePreviewErrorReporter } from "../components/lovable-preview-error
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { MemberProvider, useMember } from "../lib/member";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -54,6 +56,29 @@ export const unstable_settings = {
   },
 };
 
+// Only approved people reach the register; everyone else stays on the sign-in screen.
+function Screens() {
+  const { status } = useMember();
+  const member = status === "owner" || status === "staff";
+  return (
+    <Stack screenOptions={{ headerShown: false, ...platformStackOptions }}>
+      <Stack.Protected guard={member}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="receber" options={{ presentation: "modal" }} />
+        <Stack.Screen name="vendas" options={{ presentation: "modal" }} />
+        <Stack.Screen name="conta" options={{ presentation: "modal" }} />
+      </Stack.Protected>
+      <Stack.Protected guard={status === "owner"}>
+        <Stack.Screen name="prato" options={{ presentation: "modal" }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!member}>
+        <Stack.Screen name="entrar" />
+      </Stack.Protected>
+      <Stack.Screen name="privacidade" options={{ presentation: "modal" }} />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
@@ -86,12 +111,11 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <MemberProvider>
+                      <Screens />
+                    </MemberProvider>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>
