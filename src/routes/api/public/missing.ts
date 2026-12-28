@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { db, requireMember } from "@/lib/access";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 
 const Item = z.object({ id: z.string(), name: z.string(), detail: z.string(), resolved: z.boolean() });
@@ -18,7 +19,9 @@ export const Route = createFileRoute("/api/public/missing")({
       apiGet({
         name: "listMissing",
         output: z.object({ items: z.array(Item) }),
-        handler: async ({ supabase }) => {
+        handler: async ({ request }) => {
+          await requireMember(request);
+          const supabase = await db();
           const [open, bought] = await Promise.all([
             supabase
               .from("missing_items")
@@ -44,10 +47,12 @@ export const Route = createFileRoute("/api/public/missing")({
         name: "addMissing",
         input: z.object({ name: z.string().trim().min(1).max(80), detail: z.string().trim().max(80) }),
         output: Item,
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, request }) => {
+          const { person } = await requireMember(request);
+          const supabase = await db();
           const { data, error } = await supabase
             .from("missing_items")
-            .insert(input)
+            .insert({ ...input, created_by: person.id })
             .select("id, name, detail, resolved_at")
             .single();
           if (error) throw error;
@@ -58,7 +63,9 @@ export const Route = createFileRoute("/api/public/missing")({
         name: "setMissingResolved",
         input: z.object({ id: z.uuid(), resolved: z.boolean() }),
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, request }) => {
+          await requireMember(request);
+          const supabase = await db();
           const { data, error } = await supabase
             .from("missing_items")
             .update({ resolved_at: input.resolved ? new Date().toISOString() : null })
@@ -73,7 +80,9 @@ export const Route = createFileRoute("/api/public/missing")({
         name: "removeMissing",
         input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, request }) => {
+          await requireMember(request);
+          const supabase = await db();
           const { error } = await supabase.from("missing_items").delete().eq("id", input.id);
           if (error) throw error;
           return { ok: true };

@@ -56,7 +56,7 @@ export const unstable_settings = {
   },
 };
 
-// Only approved people reach the register; everyone else stays on the sign-in screen.
+// Only someone signed in reaches the register; everyone else stays on the entry screen.
 function Screens() {
   const { status } = useMember();
   const member = status === "owner" || status === "staff";

@@ -1,76 +1,174 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
-import { deleteAccount, joinRestaurant } from "./api.gen";
+import {
+  changeSecret,
+  deleteAccount,
+  type GetMeOutput,
+  getMe,
+  listSignInNames,
+  ownerSignIn,
+  signOut,
+  staffSignIn,
+} from "./api.gen";
 import { clearCart } from "./cart";
 import { errorMessage } from "./errors";
-import { signOut, useSession } from "./supabase-auth";
+import { ApiError } from "./lovable-api";
+import { readTokens, saveDeviceToken, saveSessionToken } from "./session-store";
 import { clearLoadCache } from "./use-load";
 
-export type MemberStatus = "loading" | "signedOut" | "error" | "pending" | "staff" | "owner";
+/**
+ * locked: the owner has not opened the app on this phone yet.
+ * signedOut: the phone is open, nobody is using it.
+ * mustChange: a staff member who still has to choose their own code.
+ */
+export type MemberStatus = "loading" | "locked" | "signedOut" | "error" | "mustChange" | "staff" | "owner";
 
 type Member = {
   status: MemberStatus;
-  email: string;
-  userId: string;
+  name: string;
+  personId: string;
   error: string | null;
+  /** The code typed to get in, so choosing a new one right after does not ask for it again. */
+  typedCode: string | null;
   refresh: () => Promise<void>;
+  unlock: (password: string) => Promise<void>;
+  listNames: () => Promise<{ id: string; name: string }[]>;
+  enter: (personId: string, pin: string) => Promise<void>;
+  choose: (current: string, next: string) => Promise<void>;
   leave: () => Promise<void>;
   removeAccount: () => Promise<void>;
 };
 
 const MemberContext = createContext<Member | null>(null);
+const DEVICE_LOCKED = "Este aparelho precisa da senha do dono.";
 
 export function MemberProvider({ children }: { children: ReactNode }) {
-  const { session, loading } = useSession();
-  const userId = session?.user.id ?? "";
-  const [answer, setAnswer] = useState<{ userId: string; role: "owner" | "staff" | "pending" } | null>(null);
+  const [ready, setReady] = useState(false);
+  const [device, setDevice] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const [person, setPerson] = useState<GetMeOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const typedCode = useRef<string | null>(null);
+
+  const forget = useCallback(() => {
+    clearLoadCache();
+    clearCart();
+    typedCode.current = null;
+    setPerson(null);
+    setSignedIn(false);
+    setError(null);
+  }, []);
 
   const refresh = useCallback(async () => {
-    if (!userId) return;
-    try {
-      const { role } = await joinRestaurant();
-      setAnswer({ userId, role: role === "owner" || role === "staff" ? role : "pending" });
-      setError(null);
-    } catch (e) {
-      setError(errorMessage(e));
+    const tokens = await readTokens();
+    setDevice(tokens.device);
+    if (tokens.session) {
+      setSignedIn(true);
+      try {
+        setPerson(await getMe());
+        setError(null);
+      } catch (e) {
+        // The session ended: it expired, the code was reset or the owner locked this phone.
+        if (e instanceof ApiError && e.status === 401) {
+          await saveSessionToken(null);
+          forget();
+        } else {
+          setError(errorMessage(e));
+        }
+      }
     }
-  }, [userId]);
+    setReady(true);
+  }, [forget]);
 
   useEffect(() => {
     void refresh();
-    // The owner may approve or remove someone while their app sits in the background.
+    // The owner may reset a code or lock this phone while the app sits in the background.
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void refresh();
     });
     return () => subscription.remove();
   }, [refresh]);
 
-  const forget = () => {
+  const started = async (sessionToken: string, next: GetMeOutput) => {
+    await saveSessionToken(sessionToken);
     clearLoadCache();
-    clearCart();
-    setAnswer(null);
+    setSignedIn(true);
+    setPerson(next);
     setError(null);
   };
 
+  // The owner locked this phone from another one: ask for the password again.
+  const onDevice = async <T,>(call: (deviceToken: string) => Promise<T>): Promise<T> => {
+    try {
+      return await call(device ?? "");
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 403 && e.message === DEVICE_LOCKED) {
+        await saveDeviceToken(null);
+        setDevice(null);
+      }
+      throw e;
+    }
+  };
+
+  const unlock = async (password: string) => {
+    const answer = await ownerSignIn(device ? { password, deviceToken: device } : { password });
+    await saveDeviceToken(answer.deviceToken);
+    setDevice(answer.deviceToken);
+    await started(answer.sessionToken, answer.person);
+  };
+
+  const listNames = async () => (await onDevice((deviceToken) => listSignInNames({ deviceToken }))).staff;
+
+  const enter = async (personId: string, pin: string) => {
+    const answer = await onDevice((deviceToken) => staffSignIn({ deviceToken, personId, pin }));
+    typedCode.current = pin;
+    await started(answer.sessionToken, answer.person);
+  };
+
+  const choose = async (current: string, next: string) => {
+    await changeSecret({ current, next });
+    typedCode.current = null;
+    setPerson((now) => (now ? { ...now, mustChange: false } : now));
+  };
+
   const leave = async () => {
-    await signOut();
+    // Leaving works without internet too; the session then ends on its own.
+    await signOut().catch(() => undefined);
+    await saveSessionToken(null);
     forget();
   };
 
   const removeAccount = async () => {
     await deleteAccount();
-    await signOut();
+    await saveSessionToken(null);
+    await saveDeviceToken(null);
+    setDevice(null);
     forget();
   };
 
-  const role = answer && answer.userId === userId ? answer.role : null;
-  const status: MemberStatus = loading ? "loading" : !session ? "signedOut" : (role ?? (error ? "error" : "loading"));
+  let status: MemberStatus;
+  if (!ready) status = "loading";
+  else if (person) status = person.mustChange ? "mustChange" : person.role === "owner" ? "owner" : "staff";
+  else if (signedIn) status = error ? "error" : "loading";
+  else status = device ? "signedOut" : "locked";
 
   return (
     <MemberContext.Provider
-      value={{ status, email: session?.user.email ?? "", userId, error, refresh, leave, removeAccount }}
+      value={{
+        status,
+        name: person?.name ?? "",
+        personId: person?.id ?? "",
+        error,
+        typedCode: typedCode.current,
+        refresh,
+        unlock,
+        listNames,
+        enter,
+        choose,
+        leave,
+        removeAccount,
+      }}
     >
       {children}
     </MemberContext.Provider>

@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      devices: {
+        Row: {
+          created_at: string
+          id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       dish_costs: {
         Row: {
           cost_cents: number
@@ -75,7 +94,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          created_by?: string
+          created_by: string
           detail?: string
           id?: string
           name: string
@@ -88,6 +107,37 @@ export type Database = {
           id?: string
           name?: string
           resolved_at?: string | null
+        }
+        Relationships: []
+      }
+      people: {
+        Row: {
+          created_at: string
+          id: string
+          must_change: boolean
+          name: string
+          role: string
+          secret_hash: string
+          session_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          must_change?: boolean
+          name: string
+          role: string
+          secret_hash: string
+          session_version?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          must_change?: boolean
+          name?: string
+          role?: string
+          secret_hash?: string
+          session_version?: number
         }
         Relationships: []
       }
@@ -183,6 +233,71 @@ export type Database = {
         }
         Relationships: []
       }
+      sessions: {
+        Row: {
+          created_at: string
+          device_id: string
+          expires_at: string
+          id: string
+          person_id: string
+          session_version: number
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          expires_at: string
+          id?: string
+          person_id: string
+          session_version: number
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          expires_at?: string
+          id?: string
+          person_id?: string
+          session_version?: number
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sign_in_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -210,23 +325,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cancel_sale: { Args: { _sale_id: string }; Returns: boolean }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
+      cancel_sale: {
+        Args: { _is_owner: boolean; _person: string; _sale_id: string }
         Returns: boolean
       }
-      is_member: { Args: { _user_id: string }; Returns: boolean }
-      join_restaurant: {
-        Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Enums"]["app_role"]
-      }
       register_sale: {
-        Args: { _items: Json; _received_cents: number }
+        Args: { _items: Json; _person: string; _received_cents: number }
         Returns: string
       }
+      return_sign_in_attempt: { Args: { _key: string }; Returns: undefined }
       sales_by_day: {
         Args: { _days: number; _tz: string }
         Returns: {
@@ -235,6 +342,10 @@ export type Database = {
           revenue_cents: number
           sales_count: number
         }[]
+      }
+      take_sign_in_attempt: {
+        Args: { _key: string; _limit: number; _window: string }
+        Returns: boolean
       }
       top_dishes: {
         Args: { _days: number; _tz: string }

@@ -54,6 +54,48 @@
       }
     },
     {
+      "name": "addStaff",
+      "method": "POST",
+      "path": "/api/public/team",
+      "file": "src/routes/api/public/team.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "pin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "cancelSale",
       "method": "DELETE",
       "path": "/api/public/sales",
@@ -88,6 +130,46 @@
       }
     },
     {
+      "name": "changeSecret",
+      "method": "PATCH",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "next": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "current",
+          "next"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteAccount",
       "method": "DELETE",
       "path": "/api/public/me",
@@ -104,6 +186,43 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "staff"
+            ]
+          },
+          "mustChange": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "mustChange"
         ],
         "additionalProperties": false
       }
@@ -191,36 +310,6 @@
         "required": [
           "days",
           "topDishes"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "joinRestaurant",
-      "method": "POST",
-      "path": "/api/public/me",
-      "file": "src/routes/api/public/me.ts",
-      "public": false,
-      "input": null,
-      "output": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "owner",
-              "staff",
-              "pending"
-            ]
-          }
-        },
-        "required": [
-          "userId",
-          "role"
         ],
         "additionalProperties": false
       }
@@ -413,7 +502,56 @@
       }
     },
     {
-      "name": "listTeam",
+      "name": "listSignInNames",
+      "method": "GET",
+      "path": "/api/public/staff-session",
+      "file": "src/routes/api/public/staff-session.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deviceToken": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "deviceToken"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "staff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listStaff",
       "method": "GET",
       "path": "/api/public/team",
       "file": "src/routes/api/public/team.ts",
@@ -423,37 +561,124 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
-          "members": {
+          "staff": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "userId": {
+                "id": {
                   "type": "string"
                 },
-                "email": {
+                "name": {
                   "type": "string"
                 },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "owner",
-                    "staff",
-                    "pending"
-                  ]
+                "mustChange": {
+                  "type": "boolean"
                 }
               },
               "required": [
-                "userId",
-                "email",
-                "role"
+                "id",
+                "name",
+                "mustChange"
               ],
               "additionalProperties": false
             }
           }
         },
         "required": [
-          "members"
+          "staff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lockOtherDevices",
+      "method": "DELETE",
+      "path": "/api/public/devices",
+      "file": "src/routes/api/public/devices.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ownerSignIn",
+      "method": "POST",
+      "path": "/api/public/owner-session",
+      "file": "src/routes/api/public/owner-session.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "deviceToken": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sessionToken": {
+            "type": "string"
+          },
+          "deviceToken": {
+            "type": "string"
+          },
+          "person": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "staff"
+                ]
+              },
+              "mustChange": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "role",
+              "mustChange"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sessionToken",
+          "deviceToken",
+          "person"
         ],
         "additionalProperties": false
       }
@@ -518,40 +743,6 @@
       }
     },
     {
-      "name": "removeMember",
-      "method": "DELETE",
-      "path": "/api/public/team",
-      "file": "src/routes/api/public/team.ts",
-      "public": false,
-      "input": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "userId"
-        ]
-      },
-      "output": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "removeMissing",
       "method": "DELETE",
       "path": "/api/public/missing",
@@ -581,6 +772,82 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeStaff",
+      "method": "DELETE",
+      "path": "/api/public/team",
+      "file": "src/routes/api/public/team.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resetStaffPin",
+      "method": "PATCH",
+      "path": "/api/public/team",
+      "file": "src/routes/api/public/team.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "pin"
         ],
         "additionalProperties": false
       }
@@ -698,48 +965,6 @@
       }
     },
     {
-      "name": "setMemberRole",
-      "method": "PATCH",
-      "path": "/api/public/team",
-      "file": "src/routes/api/public/team.ts",
-      "public": false,
-      "input": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "staff",
-              "pending"
-            ]
-          }
-        },
-        "required": [
-          "userId",
-          "role"
-        ]
-      },
-      "output": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
       "name": "setMissingResolved",
       "method": "PATCH",
       "path": "/api/public/missing",
@@ -776,20 +1001,121 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "signOut",
+      "method": "DELETE",
+      "path": "/api/public/session",
+      "file": "src/routes/api/public/session.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "staffSignIn",
+      "method": "POST",
+      "path": "/api/public/staff-session",
+      "file": "src/routes/api/public/staff-session.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deviceToken": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "pin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "deviceToken",
+          "personId",
+          "pin"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sessionToken": {
+            "type": "string"
+          },
+          "person": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "staff"
+                ]
+              },
+              "mustChange": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "role",
+              "mustChange"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sessionToken",
+          "person"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/access.ts": "sha256:ef444f9cabd2eec80a6be97f78f44b902571ad5f1cf866f9a3c62d62f25d83fc",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/dishes.ts": "sha256:a7e5c839da50cbe0b693c7b8b5ae05e633a892f45951457f12bc27b2a0dd20f5",
-    "src/routes/api/public/me.ts": "sha256:40f3faea3ee5eeb27e80fa9b223419d0b1443aab1c20bbd7a1ab06c445a6b1fe",
-    "src/routes/api/public/missing.ts": "sha256:8381950e4c0029134a3163b24189af498f7055d7320497b21f29c06417bfa71c",
-    "src/routes/api/public/report.ts": "sha256:af7037bf188e7ebb5f0c7fe618b1ff23b82906190c22f96ec9265fc352e7b5c9",
-    "src/routes/api/public/sales.ts": "sha256:c3cba664346ff0073c99f8d0a2d8ef5960f77d03d0567293b2c25ca2d8f89b6e",
-    "src/routes/api/public/team.ts": "sha256:49c7f762fc6cea1957125347dc0e0a551b6f647a5dd2677ac49404f7a8b47e47",
+    "src/lib/api-schemas/person.ts": "sha256:c8dd00aa3111b75819a5235cf3c7d7060c4a3bada444bafe86aa143d7b13776b",
+    "src/lib/supabase-auth-api.server.ts": "sha256:450718e83a5fef3e8d2c304256eff9b0df44e617a8f78e19b5923b43743be1b0",
+    "src/routes/api/public/devices.ts": "sha256:55c70ba15d63dfbd10bd6f12f67484f6534a7c43bcf404400ca0ab71ce5795af",
+    "src/routes/api/public/dishes.ts": "sha256:1cadfedd2de1849f234a161eb0176f8fc59208fbf8684ecf42670a1efb7f4543",
+    "src/routes/api/public/me.ts": "sha256:68280ea287c4c442e6cb8f3d9711ea16b4daee1577355d28fc0a2b4815308c7c",
+    "src/routes/api/public/missing.ts": "sha256:073642b496c0de428e77ca7921eb1dcb4677eaaafe6fcfc2a6dbe0812e90ea53",
+    "src/routes/api/public/owner-session.ts": "sha256:24189fdd00de15013e1e19d5a581ba5e7ff473080e6bb66ac6b5570142b4f25f",
+    "src/routes/api/public/report.ts": "sha256:e76a8aa21162da44a0a8de659a2e99e91015d14b1c7da59aec2fc8723f7ac448",
+    "src/routes/api/public/sales.ts": "sha256:7a35da278afe703cb80982635d28417ef8ddd99c5b8ce2413f728134de0ef31a",
+    "src/routes/api/public/session.ts": "sha256:a42f152789862196e74d22df91c91c188e6a94d6786c75cd17d94210bafab20e",
+    "src/routes/api/public/staff-session.ts": "sha256:e4b18da3dff08998eda2c2ed4eaefb4fb7be6cc7b07dc2b5e8de18d97ac0addb",
+    "src/routes/api/public/team.ts": "sha256:82be8b5e2c70f12a12627ac060d80fea83e1bb26dc0ad9f9384101d4f7201ab1",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

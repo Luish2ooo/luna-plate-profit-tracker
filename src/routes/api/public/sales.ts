@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { db, requireMember } from "@/lib/access";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
 const Sale = z.object({
@@ -18,11 +19,16 @@ export const Route = createFileRoute("/api/public/sales")({
         name: "listSales",
         input: z.object({ since: z.iso.datetime({ offset: true }) }),
         output: z.object({ sales: z.array(Sale) }),
-        handler: async ({ input, supabase }) => {
-          const { data, error } = await supabase
+        handler: async ({ input, request }) => {
+          const { person } = await requireMember(request);
+          const supabase = await db();
+          // The owner sees every sale, staff only their own.
+          let query = supabase
             .from("sales")
             .select("id, total_cents, received_cents, created_at, sale_items(dish_name, quantity)")
-            .gte("created_at", input.since)
+            .gte("created_at", input.since);
+          if (person.role !== "owner") query = query.eq("sold_by", person.id);
+          const { data, error } = await query
             .order("created_at", { ascending: false })
             .order("id")
             .limit(500);
@@ -49,8 +55,11 @@ export const Route = createFileRoute("/api/public/sales")({
           receivedCents: z.number().int().min(0).max(100_000_000),
         }),
         output: z.object({ id: z.string() }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, request }) => {
+          const { person } = await requireMember(request);
+          const supabase = await db();
           const { data, error } = await supabase.rpc("register_sale", {
+            _person: person.id,
             _items: input.items.map((i) => ({ dish_id: i.dishId, quantity: i.quantity })),
             _received_cents: input.receivedCents,
           });
@@ -66,8 +75,14 @@ export const Route = createFileRoute("/api/public/sales")({
         name: "cancelSale",
         input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input, supabase }) => {
-          const { data, error } = await supabase.rpc("cancel_sale", { _sale_id: input.id });
+        handler: async ({ input, request }) => {
+          const { person } = await requireMember(request);
+          const supabase = await db();
+          const { data, error } = await supabase.rpc("cancel_sale", {
+            _person: person.id,
+            _is_owner: person.role === "owner",
+            _sale_id: input.id,
+          });
           if (error) throw error;
           if (!data) throw apiError(403, "Só o dono pode cancelar esta venda");
           return { ok: true };

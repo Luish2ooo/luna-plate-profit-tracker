@@ -49,6 +49,18 @@ export function addMissing(input: AddMissingInput): Promise<AddMissingOutput> {
   return api.post<AddMissingOutput>(`/api/public/missing`, input);
 }
 
+export interface AddStaffInput {
+  name: string;
+}
+export interface AddStaffOutput {
+  id: string;
+  name: string;
+  pin: string;
+}
+export function addStaff(input: AddStaffInput): Promise<AddStaffOutput> {
+  return api.post<AddStaffOutput>(`/api/public/team`, input);
+}
+
 export interface CancelSaleInput {
   id: string;
 }
@@ -59,11 +71,32 @@ export function cancelSale(input: CancelSaleInput): Promise<CancelSaleOutput> {
   return api.delete<CancelSaleOutput>(`/api/public/sales` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ChangeSecretInput {
+  current: string;
+  next: string;
+}
+export interface ChangeSecretOutput {
+  ok: boolean;
+}
+export function changeSecret(input: ChangeSecretInput): Promise<ChangeSecretOutput> {
+  return api.patch<ChangeSecretOutput>(`/api/public/me`, input);
+}
+
 export interface DeleteAccountOutput {
   ok: boolean;
 }
 export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/me`);
+}
+
+export interface GetMeOutput {
+  id: string;
+  name: string;
+  role: "owner" | "staff" | "__unknown__";
+  mustChange: boolean;
+}
+export function getMe(): Promise<GetMeOutput> {
+  return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["owner","staff"]}}}) as GetMeOutput);
 }
 
 export interface GetReportInput {
@@ -85,14 +118,6 @@ export interface GetReportOutput {
 }
 export function getReport(input: GetReportInput): Promise<GetReportOutput> {
   return api.get<GetReportOutput>(`/api/public/report` + "?input=" + encodeURIComponent(JSON.stringify(input)));
-}
-
-export interface JoinRestaurantOutput {
-  userId: string;
-  role: "owner" | "staff" | "pending" | "__unknown__";
-}
-export function joinRestaurant(): Promise<JoinRestaurantOutput> {
-  return api.post<JoinRestaurantOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["owner","staff","pending"]}}}) as JoinRestaurantOutput);
 }
 
 export interface ListDishesOutput {
@@ -138,15 +163,53 @@ export function listSales(input: ListSalesInput): Promise<ListSalesOutput> {
   return api.get<ListSalesOutput>(`/api/public/sales` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
-export interface ListTeamOutput {
-  members: {
-    userId: string;
-    email: string;
-    role: "owner" | "staff" | "pending" | "__unknown__";
+export interface ListSignInNamesInput {
+  deviceToken: string;
+}
+export interface ListSignInNamesOutput {
+  staff: {
+    id: string;
+    name: string;
   }[];
 }
-export function listTeam(): Promise<ListTeamOutput> {
-  return api.get<ListTeamOutput>(`/api/public/team`).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"role":{"enum":["owner","staff","pending"]}}}}}}) as ListTeamOutput);
+export function listSignInNames(input: ListSignInNamesInput): Promise<ListSignInNamesOutput> {
+  return api.get<ListSignInNamesOutput>(`/api/public/staff-session` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListStaffOutput {
+  staff: {
+    id: string;
+    name: string;
+    mustChange: boolean;
+  }[];
+}
+export function listStaff(): Promise<ListStaffOutput> {
+  return api.get<ListStaffOutput>(`/api/public/team`);
+}
+
+export interface LockOtherDevicesOutput {
+  ok: boolean;
+}
+export function lockOtherDevices(): Promise<LockOtherDevicesOutput> {
+  return api.delete<LockOtherDevicesOutput>(`/api/public/devices`);
+}
+
+export interface OwnerSignInInput {
+  password: string;
+  deviceToken?: string;
+}
+export interface OwnerSignInOutput {
+  sessionToken: string;
+  deviceToken: string;
+  person: {
+    id: string;
+    name: string;
+    role: "owner" | "staff" | "__unknown__";
+    mustChange: boolean;
+  };
+}
+export function ownerSignIn(input: OwnerSignInInput): Promise<OwnerSignInOutput> {
+  return api.post<OwnerSignInOutput>(`/api/public/owner-session`, input).then((data) => _knownEnums(data, {"props":{"person":{"props":{"role":{"enum":["owner","staff"]}}}}}) as OwnerSignInOutput);
 }
 
 export interface RegisterSaleInput {
@@ -167,16 +230,6 @@ export function registerSale(input: RegisterSaleInput): Promise<RegisterSaleOutp
   return api.post<RegisterSaleOutput>(`/api/public/sales`, input);
 }
 
-export interface RemoveMemberInput {
-  userId: string;
-}
-export interface RemoveMemberOutput {
-  ok: boolean;
-}
-export function removeMember(input: RemoveMemberInput): Promise<RemoveMemberOutput> {
-  return api.delete<RemoveMemberOutput>(`/api/public/team` + "?input=" + encodeURIComponent(JSON.stringify(input)));
-}
-
 export interface RemoveMissingInput {
   id: string;
 }
@@ -185,6 +238,28 @@ export interface RemoveMissingOutput {
 }
 export function removeMissing(input: RemoveMissingInput): Promise<RemoveMissingOutput> {
   return api.delete<RemoveMissingOutput>(`/api/public/missing` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface RemoveStaffInput {
+  id: string;
+}
+export interface RemoveStaffOutput {
+  ok: boolean;
+}
+export function removeStaff(input: RemoveStaffInput): Promise<RemoveStaffOutput> {
+  return api.delete<RemoveStaffOutput>(`/api/public/team` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ResetStaffPinInput {
+  id: string;
+}
+export interface ResetStaffPinOutput {
+  id: string;
+  name: string;
+  pin: string;
+}
+export function resetStaffPin(input: ResetStaffPinInput): Promise<ResetStaffPinOutput> {
+  return api.patch<ResetStaffPinOutput>(`/api/public/team`, input);
 }
 
 export interface SaveDishInput {
@@ -214,17 +289,6 @@ export function setDishArchived(input: SetDishArchivedInput): Promise<SetDishArc
   return api.patch<SetDishArchivedOutput>(`/api/public/dishes`, input);
 }
 
-export interface SetMemberRoleInput {
-  userId: string;
-  role: "staff" | "pending";
-}
-export interface SetMemberRoleOutput {
-  ok: boolean;
-}
-export function setMemberRole(input: SetMemberRoleInput): Promise<SetMemberRoleOutput> {
-  return api.patch<SetMemberRoleOutput>(`/api/public/team`, input);
-}
-
 export interface SetMissingResolvedInput {
   id: string;
   resolved: boolean;
@@ -234,4 +298,29 @@ export interface SetMissingResolvedOutput {
 }
 export function setMissingResolved(input: SetMissingResolvedInput): Promise<SetMissingResolvedOutput> {
   return api.patch<SetMissingResolvedOutput>(`/api/public/missing`, input);
+}
+
+export interface SignOutOutput {
+  ok: boolean;
+}
+export function signOut(): Promise<SignOutOutput> {
+  return api.delete<SignOutOutput>(`/api/public/session`);
+}
+
+export interface StaffSignInInput {
+  deviceToken: string;
+  personId: string;
+  pin: string;
+}
+export interface StaffSignInOutput {
+  sessionToken: string;
+  person: {
+    id: string;
+    name: string;
+    role: "owner" | "staff" | "__unknown__";
+    mustChange: boolean;
+  };
+}
+export function staffSignIn(input: StaffSignInInput): Promise<StaffSignInOutput> {
+  return api.post<StaffSignInOutput>(`/api/public/staff-session`, input).then((data) => _knownEnums(data, {"props":{"person":{"props":{"role":{"enum":["owner","staff"]}}}}}) as StaffSignInOutput);
 }

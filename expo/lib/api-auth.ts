@@ -1,3 +1,2 @@
-// lovable-skill: supabase-auth-expo@1. A newer skill release replaces this file; extend behavior in app code.
-
-export { getAccessToken } from "./supabase-auth";
+// The generated client reads the caller's token here: the app's own session (lib/session-store.ts).
+export { getAccessToken } from "./session-store";

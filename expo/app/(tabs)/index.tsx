@@ -6,7 +6,7 @@ import { Dock } from "@/components/Dock";
 import { Notice, Placeholder } from "@/components/Notice";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Text } from "@/components/ui/Text";
-import { listDishes, listTeam } from "@/lib/api.gen";
+import { listDishes } from "@/lib/api.gen";
 import { changeQuantity, clearCart, orderOf, useCart } from "@/lib/cart";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -20,11 +20,9 @@ export default function RegisterScreen() {
   const colors = useThemeColors();
   const owner = useMember().status === "owner";
   const dishes = useLoad("dishes", listDishes);
-  const team = useLoad(owner ? "team" : "team-self", listTeam);
   const cart = useCart();
   const list = dishes.data?.dishes ?? [];
   const order = orderOf(list, cart);
-  const waiting = owner ? (team.data?.members.filter((m) => m.role === "pending").length ?? 0) : 0;
 
   const add = (id: string, delta: number) => {
     tick();
@@ -38,7 +36,7 @@ export default function RegisterScreen() {
         kicker="Luna Refeição"
         actions={[
           { icon: "list.bullet", label: "Vendas de hoje", onPress: () => router.push("/vendas") },
-          { icon: "person.circle", label: "Conta e equipe", onPress: () => router.push("/conta"), badge: waiting > 0 },
+          { icon: "person.circle", label: "Conta e equipe", onPress: () => router.push("/conta") },
         ]}
       />
       <FlatList
@@ -49,18 +47,6 @@ export default function RegisterScreen() {
         ListHeaderComponent={
           <View className="gap-stack">
             {dishes.error ? <Notice message={dishes.error} onRetry={dishes.reload} /> : null}
-            {waiting > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/conta")}
-                className="min-h-[48px] flex-row items-center gap-item rounded-control bg-moon px-inset active:opacity-80"
-              >
-                <Text className="flex-1 text-[15px] font-semibold text-moon-foreground">
-                  {waiting === 1 ? "1 pessoa esperando sua aprovação" : `${waiting} pessoas esperando sua aprovação`}
-                </Text>
-                <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={colors.moonForeground} />
-              </Pressable>
-            ) : null}
           </View>
         }
         ListEmptyComponent={

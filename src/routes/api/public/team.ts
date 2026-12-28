@@ -1,53 +1,93 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiDelete, apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
+import { clearAttempts, db, hashSecret, newPin, pinLimits, requireOwner } from "@/lib/access";
+import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 
-const Member = z.object({ userId: z.string(), email: z.string(), role: z.enum(["owner", "staff", "pending"]) });
+// The PIN is shown to the owner once and never stored readable.
+const NewCode = z.object({ id: z.string(), name: z.string(), pin: z.string() });
 
 export const Route = createFileRoute("/api/public/team")({
   server: {
     handlers: apiHandlers(
-      // Row access rules give the owner everyone and anyone else only themselves.
       apiGet({
-        name: "listTeam",
-        output: z.object({ members: z.array(Member) }),
-        handler: async ({ supabase }) => {
-          const { data, error } = await supabase
-            .from("user_roles")
-            .select("user_id, email, role")
-            .order("created_at");
+        name: "listStaff",
+        output: z.object({ staff: z.array(z.object({ id: z.string(), name: z.string(), mustChange: z.boolean() })) }),
+        handler: async ({ request }) => {
+          await requireOwner(request);
+          const admin = await db();
+          const { data, error } = await admin
+            .from("people")
+            .select("id, name, must_change")
+            .eq("role", "staff")
+            .order("name")
+            .order("id");
           if (error) throw error;
-          return { members: data.map((m) => ({ userId: m.user_id, email: m.email, role: m.role })) };
+          return { staff: data.map((p) => ({ id: p.id, name: p.name, mustChange: p.must_change })) };
         },
       }),
-      apiPatch({
-        name: "setMemberRole",
-        input: z.object({ userId: z.uuid(), role: z.enum(["staff", "pending"]) }),
-        output: z.object({ ok: z.boolean() }),
-        handler: async ({ input, supabase }) => {
-          const { data, error } = await supabase
-            .from("user_roles")
-            .update({ role: input.role })
-            .eq("user_id", input.userId)
-            .select("user_id");
+      apiPost({
+        name: "addStaff",
+        input: z.object({ name: z.string().trim().min(1).max(40) }),
+        output: NewCode,
+        handler: async ({ input, request }) => {
+          await requireOwner(request);
+          const pin = newPin();
+          const admin = await db();
+          const { data, error } = await admin
+            .from("people")
+            .insert({ name: input.name, role: "staff", secret_hash: await hashSecret(pin), must_change: true })
+            .select("id, name")
+            .single();
           if (error) throw error;
-          if (data.length === 0) throw apiError(403, "Só o dono pode fazer isso");
-          return { ok: true };
+          return { ...data, pin };
+        },
+      }),
+      // A forgotten PIN: a new one for the owner to hand over, and the person's open sessions end.
+      apiPatch({
+        name: "resetStaffPin",
+        input: z.object({ id: z.uuid() }),
+        output: NewCode,
+        handler: async ({ input, request }) => {
+          await requireOwner(request);
+          const pin = newPin();
+          const admin = await db();
+          const current = await admin
+            .from("people")
+            .select("session_version")
+            .eq("id", input.id)
+            .eq("role", "staff")
+            .maybeSingle();
+          if (current.error) throw current.error;
+          if (!current.data) throw apiError(404, "Funcionário não encontrado");
+          const { data, error } = await admin
+            .from("people")
+            .update({
+              secret_hash: await hashSecret(pin),
+              must_change: true,
+              session_version: current.data.session_version + 1,
+            })
+            .eq("id", input.id)
+            .eq("role", "staff")
+            .select("id, name")
+            .single();
+          if (error) throw error;
+          const ended = await admin.from("sessions").delete().eq("person_id", input.id);
+          if (ended.error) throw ended.error;
+          await clearAttempts(pinLimits(input.id));
+          return { ...data, pin };
         },
       }),
       apiDelete({
-        name: "removeMember",
-        input: z.object({ userId: z.uuid() }),
+        name: "removeStaff",
+        input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input, supabase }) => {
-          const { data, error } = await supabase
-            .from("user_roles")
-            .delete()
-            .eq("user_id", input.userId)
-            .select("user_id");
+        handler: async ({ input, request }) => {
+          await requireOwner(request);
+          const admin = await db();
+          const { error } = await admin.from("people").delete().eq("id", input.id).eq("role", "staff");
           if (error) throw error;
-          if (data.length === 0) throw apiError(403, "Só o dono pode fazer isso");
+          await clearAttempts(pinLimits(input.id));
           return { ok: true };
         },
       }),

@@ -10,17 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
 import { Route as ApiPublicDishesRouteImport } from './routes/api/public/dishes'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicMissingRouteImport } from './routes/api/public/missing'
+import { Route as ApiPublicOwnerSessionRouteImport } from './routes/api/public/owner-session'
 import { Route as ApiPublicReportRouteImport } from './routes/api/public/report'
 import { Route as ApiPublicSalesRouteImport } from './routes/api/public/sales'
+import { Route as ApiPublicSessionRouteImport } from './routes/api/public/session'
+import { Route as ApiPublicStaffSessionRouteImport } from './routes/api/public/staff-session'
 import { Route as ApiPublicTeamRouteImport } from './routes/api/public/team'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDevicesRoute = ApiPublicDevicesRouteImport.update({
+  id: '/api/public/devices',
+  path: '/api/public/devices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicDishesRoute = ApiPublicDishesRouteImport.update({
@@ -38,6 +47,11 @@ const ApiPublicMissingRoute = ApiPublicMissingRouteImport.update({
   path: '/api/public/missing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOwnerSessionRoute = ApiPublicOwnerSessionRouteImport.update({
+  id: '/api/public/owner-session',
+  path: '/api/public/owner-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicReportRoute = ApiPublicReportRouteImport.update({
   id: '/api/public/report',
   path: '/api/public/report',
@@ -46,6 +60,16 @@ const ApiPublicReportRoute = ApiPublicReportRouteImport.update({
 const ApiPublicSalesRoute = ApiPublicSalesRouteImport.update({
   id: '/api/public/sales',
   path: '/api/public/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSessionRoute = ApiPublicSessionRouteImport.update({
+  id: '/api/public/session',
+  path: '/api/public/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffSessionRoute = ApiPublicStaffSessionRouteImport.update({
+  id: '/api/public/staff-session',
+  path: '/api/public/staff-session',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTeamRoute = ApiPublicTeamRouteImport.update({
@@ -61,32 +85,44 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/owner-session': typeof ApiPublicOwnerSessionRoute
   '/api/public/report': typeof ApiPublicReportRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
+  '/api/public/session': typeof ApiPublicSessionRoute
+  '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/team': typeof ApiPublicTeamRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/owner-session': typeof ApiPublicOwnerSessionRoute
   '/api/public/report': typeof ApiPublicReportRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
+  '/api/public/session': typeof ApiPublicSessionRoute
+  '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/team': typeof ApiPublicTeamRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/owner-session': typeof ApiPublicOwnerSessionRoute
   '/api/public/report': typeof ApiPublicReportRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
+  '/api/public/session': typeof ApiPublicSessionRoute
+  '/api/public/staff-session': typeof ApiPublicStaffSessionRoute
   '/api/public/team': typeof ApiPublicTeamRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -94,42 +130,58 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/public/devices'
     | '/api/public/dishes'
     | '/api/public/me'
     | '/api/public/missing'
+    | '/api/public/owner-session'
     | '/api/public/report'
     | '/api/public/sales'
+    | '/api/public/session'
+    | '/api/public/staff-session'
     | '/api/public/team'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/public/devices'
     | '/api/public/dishes'
     | '/api/public/me'
     | '/api/public/missing'
+    | '/api/public/owner-session'
     | '/api/public/report'
     | '/api/public/sales'
+    | '/api/public/session'
+    | '/api/public/staff-session'
     | '/api/public/team'
     | '/api/public/version'
   id:
     | '__root__'
     | '/'
+    | '/api/public/devices'
     | '/api/public/dishes'
     | '/api/public/me'
     | '/api/public/missing'
+    | '/api/public/owner-session'
     | '/api/public/report'
     | '/api/public/sales'
+    | '/api/public/session'
+    | '/api/public/staff-session'
     | '/api/public/team'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
   ApiPublicDishesRoute: typeof ApiPublicDishesRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicMissingRoute: typeof ApiPublicMissingRoute
+  ApiPublicOwnerSessionRoute: typeof ApiPublicOwnerSessionRoute
   ApiPublicReportRoute: typeof ApiPublicReportRoute
   ApiPublicSalesRoute: typeof ApiPublicSalesRoute
+  ApiPublicSessionRoute: typeof ApiPublicSessionRoute
+  ApiPublicStaffSessionRoute: typeof ApiPublicStaffSessionRoute
   ApiPublicTeamRoute: typeof ApiPublicTeamRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -141,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/devices': {
+      id: '/api/public/devices'
+      path: '/api/public/devices'
+      fullPath: '/api/public/devices'
+      preLoaderRoute: typeof ApiPublicDevicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/dishes': {
@@ -164,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMissingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/owner-session': {
+      id: '/api/public/owner-session'
+      path: '/api/public/owner-session'
+      fullPath: '/api/public/owner-session'
+      preLoaderRoute: typeof ApiPublicOwnerSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/report': {
       id: '/api/public/report'
       path: '/api/public/report'
@@ -176,6 +242,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/sales'
       fullPath: '/api/public/sales'
       preLoaderRoute: typeof ApiPublicSalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/session': {
+      id: '/api/public/session'
+      path: '/api/public/session'
+      fullPath: '/api/public/session'
+      preLoaderRoute: typeof ApiPublicSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff-session': {
+      id: '/api/public/staff-session'
+      path: '/api/public/staff-session'
+      fullPath: '/api/public/staff-session'
+      preLoaderRoute: typeof ApiPublicStaffSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/team': {
@@ -197,11 +277,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicDevicesRoute: ApiPublicDevicesRoute,
   ApiPublicDishesRoute: ApiPublicDishesRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicMissingRoute: ApiPublicMissingRoute,
+  ApiPublicOwnerSessionRoute: ApiPublicOwnerSessionRoute,
   ApiPublicReportRoute: ApiPublicReportRoute,
   ApiPublicSalesRoute: ApiPublicSalesRoute,
+  ApiPublicSessionRoute: ApiPublicSessionRoute,
+  ApiPublicStaffSessionRoute: ApiPublicStaffSessionRoute,
   ApiPublicTeamRoute: ApiPublicTeamRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
