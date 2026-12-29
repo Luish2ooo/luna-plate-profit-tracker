@@ -20,3 +20,11 @@ export const IdInput = z.object({ id: z.uuid() });
 export const ReportInput = z.object({ timeZone: z.string().max(60), periodDays: z.number().int().min(1).max(90) });
 export const AddMissingInput = z.object({ name: z.string().trim().min(1).max(80), detail: z.string().trim().max(80) });
 export const ResolveMissingInput = z.object({ id: z.uuid(), resolved: z.boolean() });
+export const ReceiptInput = z.object({ id: z.string().max(60) });
+export const SaveBusinessInput = z.object({
+  name: z.string().trim().min(1).max(60),
+  cnpj: z.string().trim().max(30),
+  address: z.string().trim().max(120),
+  phone: z.string().trim().max(30),
+  footer: z.string().trim().max(80),
+});

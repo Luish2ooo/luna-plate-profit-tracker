@@ -166,3 +166,26 @@
     color: var(--color-foreground);
   }
 }
+
+/* The sale receipt: a 58 mm roll, 58 x 297 mm per page. Paper is always black on white. */
+.receipt {
+  width: 58mm;
+  padding: 4mm 3mm 10mm;
+  background: #fff;
+  color: #000;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+@media print {
+  @page {
+    size: 58mm 297mm;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+}

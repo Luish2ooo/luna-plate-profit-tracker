@@ -8,9 +8,11 @@ import {
   ArchiveDishInput,
   IdInput,
   ListSalesInput,
+  ReceiptInput,
   RegisterSaleInput,
   ReportInput,
   ResolveMissingInput,
+  SaveBusinessInput,
   SaveDishInput,
 } from "@/lib/store-schemas";
 import * as store from "@/lib/store.server";
@@ -58,3 +60,12 @@ export const resolveMissingFn = createServerFn({ method: "POST" })
 export const removeMissingFn = createServerFn({ method: "POST" })
   .inputValidator((d) => IdInput.parse(d))
   .handler(({ data }) => attempt(() => store.removeMissing(data)));
+
+export const fetchBusiness = createServerFn({ method: "GET" }).handler(() => store.getBusiness());
+// Answers null for a sale that does not exist, so the page shows "not found".
+export const fetchReceipt = createServerFn({ method: "GET" })
+  .inputValidator((d) => ReceiptInput.parse(d))
+  .handler(({ data }) => store.findReceipt(data));
+export const saveBusinessFn = createServerFn({ method: "POST" })
+  .inputValidator((d) => SaveBusinessInput.parse(d))
+  .handler(({ data }) => attempt(() => store.saveBusiness(data)));

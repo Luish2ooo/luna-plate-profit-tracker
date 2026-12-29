@@ -141,6 +141,37 @@ export type Database = {
         }
         Relationships: []
       }
+      receipt_settings: {
+        Row: {
+          address: string
+          business_name: string
+          cnpj: string
+          footer: string
+          id: boolean
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          business_name?: string
+          cnpj?: string
+          footer?: string
+          id?: boolean
+          phone?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          business_name?: string
+          cnpj?: string
+          footer?: string
+          id?: boolean
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sale_costs: {
         Row: {
           cost_cents: number
@@ -212,6 +243,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          number: number
           received_cents: number
           sold_by: string
           total_cents: number
@@ -220,6 +252,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          number?: never
           received_cents: number
           sold_by: string
           total_cents: number
@@ -227,6 +260,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          number?: never
           received_cents?: number
           sold_by?: string
           total_cents?: number

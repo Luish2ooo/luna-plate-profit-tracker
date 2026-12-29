@@ -12,6 +12,7 @@ import { clearCart, orderOf, useCart } from "@/lib/cart";
 import { errorMessage } from "@/lib/errors";
 import { success, tick } from "@/lib/haptics";
 import { changeFor, formatBRL, pressKey } from "@/lib/money";
+import { openReceipt } from "@/lib/receipt";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -87,6 +88,15 @@ export default function PaymentScreen() {
             <Pressable accessibilityRole="button" onPress={closeSheet} className="min-h-[56px] items-center justify-center rounded-control bg-primary active:opacity-80">
               <Text className="text-[17px] font-bold text-primary-foreground">Próxima venda</Text>
             </Pressable>
+            {done.undone ? null : (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => openReceipt(done.id).catch((e) => setError(errorMessage(e)))}
+                className="min-h-[48px] items-center justify-center rounded-control border border-primary active:opacity-60"
+              >
+                <Text className="text-[17px] font-semibold text-primary">Imprimir nota</Text>
+              </Pressable>
+            )}
             {done.undone ? null : (
               <Pressable accessibilityRole="button" disabled={busy} onPress={undo} className="min-h-[44px] items-center justify-center active:opacity-60">
                 <Text className="font-semibold text-destructive">{busy ? "Cancelando…" : "Cancelar esta venda"}</Text>

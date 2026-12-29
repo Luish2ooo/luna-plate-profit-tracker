@@ -63,6 +63,7 @@ function Screens() {
       <Stack.Screen name="receber" options={{ presentation: "modal" }} />
       <Stack.Screen name="vendas" options={{ presentation: "modal" }} />
       <Stack.Screen name="prato" options={{ presentation: "modal" }} />
+      <Stack.Screen name="dados-nota" options={{ presentation: "modal" }} />
       <Stack.Screen name="privacidade" options={{ presentation: "modal" }} />
     </Stack>
   );

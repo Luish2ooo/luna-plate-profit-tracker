@@ -88,6 +88,77 @@
       }
     },
     {
+      "name": "getBusiness",
+      "method": "GET",
+      "path": "/api/public/business",
+      "file": "src/routes/api/public/business.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "footer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "cnpj",
+          "address",
+          "phone",
+          "footer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getReceiptLink",
+      "method": "GET",
+      "path": "/api/public/receipt",
+      "file": "src/routes/api/public/receipt.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getReport",
       "method": "GET",
       "path": "/api/public/report",
@@ -455,6 +526,76 @@
       }
     },
     {
+      "name": "saveBusiness",
+      "method": "PUT",
+      "path": "/api/public/business",
+      "file": "src/routes/api/public/business.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "cnpj": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "footer": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "name",
+          "cnpj",
+          "address",
+          "phone",
+          "footer"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "footer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "cnpj",
+          "address",
+          "phone",
+          "footer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveDish",
       "method": "POST",
       "path": "/api/public/dishes",
@@ -611,11 +752,14 @@
     "src/lib/access.ts": "sha256:419308801ae40b9189d8d398b9fa30597a6fd235c99ee4fcff77943db7e18b30",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/store-schemas.ts": "sha256:e3ae8b6f63d7caff24aa10df0e0795f316ae2a52d590938ea041747d2972a619",
-    "src/lib/store.server.ts": "sha256:9bfc0767d98bb2863c91bad467b681e186981eb3356a6c44231b739bdb546f1d",
+    "src/lib/cnpj.ts": "sha256:585ba364ad1cbd5adc6c38de62e7d3f80cc45b82cb5b1d5d0c37b80da68efb1d",
+    "src/lib/store-schemas.ts": "sha256:5a27febad1fdb694e61e5d3a1dd7b53831aef840b0189bb0ead087ba6964b05f",
+    "src/lib/store.server.ts": "sha256:11986d3e0e809aa7e4900f143e6705afd6007502f7e29620d66c95a40b4758f3",
     "src/lib/supabase-auth-api.server.ts": "sha256:2f0922265b4015e6532fa80a0108f4f6221f476cf4ee303670db27a681395e15",
+    "src/routes/api/public/business.ts": "sha256:6d0d67fc49ecaa451d4b4654fd89fd330ef6070b7171b1893b05f2a3b43384a5",
     "src/routes/api/public/dishes.ts": "sha256:9e6786e94c7c04baac8edef2bdbcee98327cc21985cb49242c01b55ac3b69721",
     "src/routes/api/public/missing.ts": "sha256:50f4a0b142781021df70ff19c306b381a2c9cb5d88d6727644f02a40f5fa53d2",
+    "src/routes/api/public/receipt.ts": "sha256:1f0842a8c6fc884febb1e70a811e7141016088b2ef028d52c1c1863c7bc1ea36",
     "src/routes/api/public/report.ts": "sha256:df8debe9a1b00135fe413d2e270bb9c9cef6530a1fc4ec553752ebb9074b3124",
     "src/routes/api/public/sales.ts": "sha256:756783def2c80ffd1ede37db1b8cd799bc90f5375e04da651a3edd59a45aec7d",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"

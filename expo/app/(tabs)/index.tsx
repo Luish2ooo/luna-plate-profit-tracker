@@ -34,6 +34,7 @@ export default function RegisterScreen() {
         kicker="Luna Refeição"
         actions={[
           { icon: "list.bullet", label: "Vendas de hoje", onPress: () => router.push("/vendas") },
+          { icon: "doc.text", label: "Dados da nota", onPress: () => router.push("/dados-nota") },
           { icon: "info.circle", label: "Política de privacidade", onPress: () => router.push("/privacidade") },
         ]}
       />

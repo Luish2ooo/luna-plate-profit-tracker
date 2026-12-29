@@ -30,6 +30,27 @@ export function cancelSale(input: CancelSaleInput): Promise<CancelSaleOutput> {
   return api.delete<CancelSaleOutput>(`/api/public/sales` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetBusinessOutput {
+  name: string;
+  cnpj: string;
+  address: string;
+  phone: string;
+  footer: string;
+}
+export function getBusiness(): Promise<GetBusinessOutput> {
+  return api.get<GetBusinessOutput>(`/api/public/business`);
+}
+
+export interface GetReceiptLinkInput {
+  id: string;
+}
+export interface GetReceiptLinkOutput {
+  url: string;
+}
+export function getReceiptLink(input: GetReceiptLinkInput): Promise<GetReceiptLinkOutput> {
+  return api.get<GetReceiptLinkOutput>(`/api/public/receipt` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetReportInput {
   timeZone: string;
   periodDays: number;
@@ -120,6 +141,24 @@ export interface RemoveMissingOutput {
 }
 export function removeMissing(input: RemoveMissingInput): Promise<RemoveMissingOutput> {
   return api.delete<RemoveMissingOutput>(`/api/public/missing` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface SaveBusinessInput {
+  name: string;
+  cnpj: string;
+  address: string;
+  phone: string;
+  footer: string;
+}
+export interface SaveBusinessOutput {
+  name: string;
+  cnpj: string;
+  address: string;
+  phone: string;
+  footer: string;
+}
+export function saveBusiness(input: SaveBusinessInput): Promise<SaveBusinessOutput> {
+  return api.put<SaveBusinessOutput>(`/api/public/business`, input);
 }
 
 export interface SaveDishInput {

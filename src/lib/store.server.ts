@@ -2,6 +2,7 @@
 // web pages' server functions in store.functions.ts, so both always read and write the same way.
 import { db, house } from "@/lib/access";
 import { apiError } from "@/lib/api-route";
+import { formatCnpj, isValidCnpj, normalizeCnpj } from "@/lib/cnpj";
 
 export async function listDishes() {
   const supabase = await db();
@@ -174,4 +175,75 @@ export async function removeMissing(input: { id: string }) {
   const { error } = await supabase.from("missing_items").delete().eq("id", input.id);
   if (error) throw error;
   return { ok: true };
+}
+
+type BusinessRow = { business_name: string; cnpj: string; address: string; phone: string; footer: string };
+const toBusiness = (row: BusinessRow) => ({
+  name: row.business_name,
+  cnpj: formatCnpj(row.cnpj),
+  address: row.address,
+  phone: row.phone,
+  footer: row.footer,
+});
+
+/** What the receipt prints about the restaurant. */
+export async function getBusiness() {
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("receipt_settings")
+    .select("business_name, cnpj, address, phone, footer")
+    .maybeSingle();
+  if (error) throw error;
+  return toBusiness(data ?? { business_name: "Luna Refeição", cnpj: "", address: "", phone: "", footer: "" });
+}
+
+export async function saveBusiness(input: { name: string; cnpj: string; address: string; phone: string; footer: string }) {
+  if (input.cnpj !== "" && !isValidCnpj(input.cnpj)) throw apiError(400, "CNPJ incorreto. Confira os números.");
+  const supabase = await db();
+  const { data, error } = await supabase
+    .from("receipt_settings")
+    .upsert({
+      id: true,
+      business_name: input.name,
+      cnpj: normalizeCnpj(input.cnpj),
+      address: input.address,
+      phone: input.phone,
+      footer: input.footer,
+      updated_at: new Date().toISOString(),
+    })
+    .select("business_name, cnpj, address, phone, footer")
+    .single();
+  if (error) throw error;
+  return toBusiness(data);
+}
+
+/** One sale with what the receipt prints; null when the sale does not exist. */
+export async function findReceipt(input: { id: string }) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.id)) return null;
+  const supabase = await db();
+  const [sale, business] = await Promise.all([
+    supabase
+      .from("sales")
+      .select("id, number, total_cents, received_cents, created_at, sale_items(dish_name, quantity, unit_price_cents)")
+      .eq("id", input.id)
+      .maybeSingle(),
+    getBusiness(),
+  ]);
+  if (sale.error) throw sale.error;
+  if (!sale.data) return null;
+  return {
+    business,
+    sale: {
+      id: sale.data.id,
+      number: sale.data.number,
+      createdAt: sale.data.created_at,
+      totalCents: sale.data.total_cents,
+      receivedCents: sale.data.received_cents,
+      items: sale.data.sale_items.map((i) => ({
+        name: i.dish_name,
+        quantity: i.quantity,
+        unitPriceCents: i.unit_price_cents,
+      })),
+    },
+  };
 }

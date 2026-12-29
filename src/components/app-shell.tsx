@@ -12,8 +12,8 @@ const TABS = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-background min-h-screen pb-20 md:pb-0">
-      <header className="bg-night text-night-foreground">
+    <div className="bg-background min-h-screen pb-20 md:pb-0 print:min-h-0 print:bg-white print:pb-0">
+      <header className="bg-night text-night-foreground print:hidden">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4">
           <Link to="/" className="flex items-center gap-2 text-lg font-bold">
             <Moon className="text-moon size-5 fill-current" aria-hidden />
@@ -37,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {children}
       <nav
         aria-label="Telas"
-        className="bg-card fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="bg-card fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
         {TABS.map((tab) => (
           <Link

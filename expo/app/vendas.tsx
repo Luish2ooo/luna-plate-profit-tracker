@@ -8,6 +8,7 @@ import { Text } from "@/components/ui/Text";
 import { cancelSale, listSales } from "@/lib/api.gen";
 import { errorMessage } from "@/lib/errors";
 import { formatBRL } from "@/lib/money";
+import { openReceipt } from "@/lib/receipt";
 import { useLoad } from "@/lib/use-load";
 
 const startOfToday = () => {
@@ -76,15 +77,24 @@ export default function TodaySalesScreen() {
               </Text>
             </View>
             <Text className="text-[15px]">{item.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => (asking === item.id ? cancel(item.id) : setAsking(item.id))}
-              className="min-h-[44px] justify-center self-end active:opacity-60"
-            >
-              <Text className="text-[15px] font-semibold text-destructive">
-                {asking === item.id ? "Tocar de novo para cancelar" : "Cancelar venda"}
-              </Text>
-            </Pressable>
+            <View className="flex-row items-center justify-end gap-group">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => openReceipt(item.id).catch((e) => setError(errorMessage(e)))}
+                className="min-h-[44px] justify-center active:opacity-60"
+              >
+                <Text className="text-[15px] font-semibold text-primary">Imprimir nota</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => (asking === item.id ? cancel(item.id) : setAsking(item.id))}
+                className="min-h-[44px] justify-center active:opacity-60"
+              >
+                <Text className="text-[15px] font-semibold text-destructive">
+                  {asking === item.id ? "Tocar de novo para cancelar" : "Cancelar venda"}
+                </Text>
+              </Pressable>
+            </View>
           </View>
         )}
       />

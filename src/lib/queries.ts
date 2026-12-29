@@ -1,9 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { type Done, fetchDishes, fetchMissing } from "@/lib/store.functions";
+import { type Done, fetchBusiness, fetchDishes, fetchMissing, fetchReceipt } from "@/lib/store.functions";
 
 export const dishesQuery = queryOptions({ queryKey: ["dishes"], queryFn: () => fetchDishes() });
 export const missingQuery = queryOptions({ queryKey: ["missing"], queryFn: () => fetchMissing() });
+export const businessQuery = queryOptions({ queryKey: ["business"], queryFn: () => fetchBusiness() });
+export const receiptQuery = (id: string) =>
+  queryOptions({ queryKey: ["receipt", id], queryFn: () => fetchReceipt({ data: { id } }) });
 
 /** Turns a change's answer into its data, or throws the message the page shows. */
 export async function settle<T>(answer: Promise<Done<T>>): Promise<T> {

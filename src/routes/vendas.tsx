@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 
@@ -48,7 +48,12 @@ function TodaySales() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
-      <h1 className="text-2xl font-bold">Vendas de hoje</h1>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <h1 className="text-2xl font-bold">Vendas de hoje</h1>
+        <Button asChild variant="outline" className="h-11">
+          <Link to="/dados-da-nota">Dados da nota</Link>
+        </Button>
+      </div>
       {sales.isError ? (
         <div role="alert" className="mt-4">
           <p className="text-destructive">Não foi possível carregar as vendas.</p>
@@ -81,7 +86,12 @@ function TodaySales() {
                   <span className="text-[17px] font-bold tabular-nums">{formatBRL(sale.totalCents)}</span>
                 </div>
                 <p className="mt-1">{sale.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>
-                <div className="flex justify-end">
+                <div className="flex justify-end gap-1">
+                  <Button asChild variant="ghost" className="text-primary hover:text-primary h-11">
+                    <Link to="/nota/$id" params={{ id: sale.id }}>
+                      Imprimir nota
+                    </Link>
+                  </Button>
                   <Button
                     variant="ghost"
                     className="text-destructive hover:text-destructive h-11"

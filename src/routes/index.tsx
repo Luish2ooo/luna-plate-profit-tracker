@@ -231,6 +231,13 @@ function Payment(props: {
               Próxima venda
             </Button>
             {done.undone ? null : (
+              <Button asChild variant="outline" className="h-12 text-[17px]">
+                <Link to="/nota/$id" params={{ id: done.id }}>
+                  Imprimir nota
+                </Link>
+              </Button>
+            )}
+            {done.undone ? null : (
               <Button
                 variant="ghost"
                 className="text-destructive hover:text-destructive h-11"

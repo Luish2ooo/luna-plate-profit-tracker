@@ -10,12 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DadosDaNotaRouteImport } from './routes/dados-da-nota'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as LucroRouteImport } from './routes/lucro'
 import { Route as PratosRouteImport } from './routes/pratos'
 import { Route as VendasRouteImport } from './routes/vendas'
+import { Route as NotaIdRouteImport } from './routes/nota.$id'
+import { Route as ApiPublicBusinessRouteImport } from './routes/api/public/business'
 import { Route as ApiPublicDishesRouteImport } from './routes/api/public/dishes'
 import { Route as ApiPublicMissingRouteImport } from './routes/api/public/missing'
+import { Route as ApiPublicReceiptRouteImport } from './routes/api/public/receipt'
 import { Route as ApiPublicReportRouteImport } from './routes/api/public/report'
 import { Route as ApiPublicSalesRouteImport } from './routes/api/public/sales'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -23,6 +27,11 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DadosDaNotaRoute = DadosDaNotaRouteImport.update({
+  id: '/dados-da-nota',
+  path: '/dados-da-nota',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstoqueRoute = EstoqueRouteImport.update({
@@ -45,6 +54,16 @@ const VendasRoute = VendasRouteImport.update({
   path: '/vendas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotaIdRoute = NotaIdRouteImport.update({
+  id: '/nota/$id',
+  path: '/nota/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBusinessRoute = ApiPublicBusinessRouteImport.update({
+  id: '/api/public/business',
+  path: '/api/public/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDishesRoute = ApiPublicDishesRouteImport.update({
   id: '/api/public/dishes',
   path: '/api/public/dishes',
@@ -53,6 +72,11 @@ const ApiPublicDishesRoute = ApiPublicDishesRouteImport.update({
 const ApiPublicMissingRoute = ApiPublicMissingRouteImport.update({
   id: '/api/public/missing',
   path: '/api/public/missing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicReceiptRoute = ApiPublicReceiptRouteImport.update({
+  id: '/api/public/receipt',
+  path: '/api/public/receipt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicReportRoute = ApiPublicReportRouteImport.update({
@@ -73,24 +97,32 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dados-da-nota': typeof DadosDaNotaRoute
   '/estoque': typeof EstoqueRoute
   '/lucro': typeof LucroRoute
   '/pratos': typeof PratosRoute
   '/vendas': typeof VendasRoute
+  '/nota/$id': typeof NotaIdRoute
+  '/api/public/business': typeof ApiPublicBusinessRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/receipt': typeof ApiPublicReceiptRoute
   '/api/public/report': typeof ApiPublicReportRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dados-da-nota': typeof DadosDaNotaRoute
   '/estoque': typeof EstoqueRoute
   '/lucro': typeof LucroRoute
   '/pratos': typeof PratosRoute
   '/vendas': typeof VendasRoute
+  '/nota/$id': typeof NotaIdRoute
+  '/api/public/business': typeof ApiPublicBusinessRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/receipt': typeof ApiPublicReceiptRoute
   '/api/public/report': typeof ApiPublicReportRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -98,12 +130,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dados-da-nota': typeof DadosDaNotaRoute
   '/estoque': typeof EstoqueRoute
   '/lucro': typeof LucroRoute
   '/pratos': typeof PratosRoute
   '/vendas': typeof VendasRoute
+  '/nota/$id': typeof NotaIdRoute
+  '/api/public/business': typeof ApiPublicBusinessRoute
   '/api/public/dishes': typeof ApiPublicDishesRoute
   '/api/public/missing': typeof ApiPublicMissingRoute
+  '/api/public/receipt': typeof ApiPublicReceiptRoute
   '/api/public/report': typeof ApiPublicReportRoute
   '/api/public/sales': typeof ApiPublicSalesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -112,36 +148,48 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dados-da-nota'
     | '/estoque'
     | '/lucro'
     | '/pratos'
     | '/vendas'
+    | '/nota/$id'
+    | '/api/public/business'
     | '/api/public/dishes'
     | '/api/public/missing'
+    | '/api/public/receipt'
     | '/api/public/report'
     | '/api/public/sales'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dados-da-nota'
     | '/estoque'
     | '/lucro'
     | '/pratos'
     | '/vendas'
+    | '/nota/$id'
+    | '/api/public/business'
     | '/api/public/dishes'
     | '/api/public/missing'
+    | '/api/public/receipt'
     | '/api/public/report'
     | '/api/public/sales'
     | '/api/public/version'
   id:
     | '__root__'
     | '/'
+    | '/dados-da-nota'
     | '/estoque'
     | '/lucro'
     | '/pratos'
     | '/vendas'
+    | '/nota/$id'
+    | '/api/public/business'
     | '/api/public/dishes'
     | '/api/public/missing'
+    | '/api/public/receipt'
     | '/api/public/report'
     | '/api/public/sales'
     | '/api/public/version'
@@ -149,12 +197,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DadosDaNotaRoute: typeof DadosDaNotaRoute
   EstoqueRoute: typeof EstoqueRoute
   LucroRoute: typeof LucroRoute
   PratosRoute: typeof PratosRoute
   VendasRoute: typeof VendasRoute
+  NotaIdRoute: typeof NotaIdRoute
+  ApiPublicBusinessRoute: typeof ApiPublicBusinessRoute
   ApiPublicDishesRoute: typeof ApiPublicDishesRoute
   ApiPublicMissingRoute: typeof ApiPublicMissingRoute
+  ApiPublicReceiptRoute: typeof ApiPublicReceiptRoute
   ApiPublicReportRoute: typeof ApiPublicReportRoute
   ApiPublicSalesRoute: typeof ApiPublicSalesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -167,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dados-da-nota': {
+      id: '/dados-da-nota'
+      path: '/dados-da-nota'
+      fullPath: '/dados-da-nota'
+      preLoaderRoute: typeof DadosDaNotaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estoque': {
@@ -197,6 +256,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VendasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nota/$id': {
+      id: '/nota/$id'
+      path: '/nota/$id'
+      fullPath: '/nota/$id'
+      preLoaderRoute: typeof NotaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/business': {
+      id: '/api/public/business'
+      path: '/api/public/business'
+      fullPath: '/api/public/business'
+      preLoaderRoute: typeof ApiPublicBusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/dishes': {
       id: '/api/public/dishes'
       path: '/api/public/dishes'
@@ -209,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/missing'
       fullPath: '/api/public/missing'
       preLoaderRoute: typeof ApiPublicMissingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/receipt': {
+      id: '/api/public/receipt'
+      path: '/api/public/receipt'
+      fullPath: '/api/public/receipt'
+      preLoaderRoute: typeof ApiPublicReceiptRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/report': {
@@ -237,12 +317,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DadosDaNotaRoute: DadosDaNotaRoute,
   EstoqueRoute: EstoqueRoute,
   LucroRoute: LucroRoute,
   PratosRoute: PratosRoute,
   VendasRoute: VendasRoute,
+  NotaIdRoute: NotaIdRoute,
+  ApiPublicBusinessRoute: ApiPublicBusinessRoute,
   ApiPublicDishesRoute: ApiPublicDishesRoute,
   ApiPublicMissingRoute: ApiPublicMissingRoute,
+  ApiPublicReceiptRoute: ApiPublicReceiptRoute,
   ApiPublicReportRoute: ApiPublicReportRoute,
   ApiPublicSalesRoute: ApiPublicSalesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
